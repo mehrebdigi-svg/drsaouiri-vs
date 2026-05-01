@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Admin Users (For Dr. Saouri and receptionists)
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(ADMIN)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Patient Records
+model Patient {
+  id           String        @id @default(uuid())
+  fullName     String
+  phoneNumber  String
+  email        String?
+  appointments Appointment[]
+  createdAt    DateTime      @default(now())
+}
+
+// Booking System Appointments
+model Appointment {
+  id          String           @id @default(uuid())
+  dateTime    DateTime
+  service     String
+  status      AppointmentStatus @default(PENDING)
+  notes       String?
+  patientId   String
+  patient     Patient          @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([dateTime])
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
