@@ -1,0 +1,9 @@
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="600" fill="#e0e7ff"/>
+  <text x="400" y="280" font-size="24" fill="#6366f1" text-anchor="middle" font-family="Arial">
+    Implant Avant
+  </text>
+  <text x="400" y="320" font-size="16" fill="#818cf8" text-anchor="middle" font-family="Arial">
+    Remplacez par votre image
+  </text>
+</svg>

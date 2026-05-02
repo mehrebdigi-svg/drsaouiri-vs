@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL") // <--- Zidna had sster hna
 }
 
 // Admin Users (For Dr. Saouri and receptionists)
@@ -20,25 +21,25 @@ model User {
 
 // Patient Records
 model Patient {
-  id           String        @id @default(uuid())
-  fullName     String
-  phoneNumber  String
-  email        String?
+  id          String        @id @default(uuid())
+  fullName    String
+  phoneNumber String
+  email       String?
   appointments Appointment[]
-  createdAt    DateTime      @default(now())
+  createdAt   DateTime      @default(now())
 }
 
 // Booking System Appointments
 model Appointment {
-  id          String           @id @default(uuid())
-  dateTime    DateTime
-  service     String
-  status      AppointmentStatus @default(PENDING)
-  notes       String?
-  patientId   String
-  patient     Patient          @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id        String            @id @default(uuid())
+  dateTime  DateTime
+  service   String
+  status    AppointmentStatus @default(PENDING)
+  notes     String?
+  patientId String
+  patient   Patient           @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
 
   @@index([dateTime])
 }
