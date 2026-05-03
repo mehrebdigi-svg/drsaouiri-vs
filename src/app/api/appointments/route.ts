@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
-
-// Global Prisma Singleton pattern to prevent hot-reload connection exhaustions
-const prisma = new PrismaClient();
+import { prisma } from "@/lib/prisma";
 
 export async function POST(req: Request) {
   try {
@@ -17,13 +14,13 @@ export async function POST(req: Request) {
       );
     }
 
-    // 2. Perform upsert on patient to avoid duplicating entries for returning patients
+    // 2. Create the patient record for the incoming reservation
     const patient = await prisma.patient.create({
-        data: {
-            fullName,
-            phoneNumber,
-            email: email || null // Optional email
-        }
+      data: {
+        fullName,
+        phoneNumber,
+        email: email || null,
+      },
     });
 
     // 3. Create the appointment link
@@ -36,11 +33,14 @@ export async function POST(req: Request) {
       },
     });
 
-    return NextResponse.json({ 
-        success: true, 
+    return NextResponse.json(
+      {
+        success: true,
         message: "Rendez-vous enregistré avec succès.",
-        appointment: newAppointment 
-    }, { status: 201 });
+        appointment: newAppointment,
+      },
+      { status: 201 }
+    );
 
   } catch (error) {
     console.error("Booking Error:", error);
