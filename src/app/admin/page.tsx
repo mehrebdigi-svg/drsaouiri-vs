@@ -23,10 +23,18 @@ function statusClass(status: string) {
 }
 
 export default async function AdminPage() {
-  const appointments = await prisma.appointment.findMany({
-    orderBy: { createdAt: "desc" },
-    include: { patient: true },
-  });
+  let appointments: Awaited<ReturnType<typeof prisma.appointment.findMany>> = [];
+  let loadError: string | null = null;
+
+  try {
+    appointments = await prisma.appointment.findMany({
+      orderBy: { createdAt: "desc" },
+      include: { patient: true },
+    });
+  } catch (error) {
+    console.error("Admin reservations load error:", error);
+    loadError = "Connexion base de donnees indisponible.";
+  }
 
   const total = appointments.length;
   const pending = appointments.filter((appointment) => appointment.status === "PENDING").length;
@@ -67,11 +75,17 @@ export default async function AdminPage() {
             <h2 className="text-lg font-semibold">Liste des rendez-vous</h2>
           </div>
 
-          {appointments.length === 0 ? (
+          {loadError ? (
+            <div className="px-6 py-16 text-center text-rose-600">{loadError}</div>
+          ) : null}
+
+          {!loadError && appointments.length === 0 ? (
             <div className="px-6 py-16 text-center text-zinc-500">
               Aucun rendez-vous pour le moment.
             </div>
-          ) : (
+          ) : null}
+
+          {!loadError && appointments.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-zinc-200 text-left text-sm">
                 <thead className="bg-zinc-50 text-xs uppercase tracking-[0.2em] text-zinc-500">
@@ -118,7 +132,7 @@ export default async function AdminPage() {
                 </tbody>
               </table>
             </div>
-          )}
+          ) : null}
         </section>
       </div>
     </main>
