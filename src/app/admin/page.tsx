@@ -1,6 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
+
+type AppointmentWithPatient = Prisma.AppointmentGetPayload<{
+  include: { patient: true };
+}>;
 
 function formatDate(value: Date) {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -23,7 +28,7 @@ function statusClass(status: string) {
 }
 
 export default async function AdminPage() {
-  let appointments: Awaited<ReturnType<typeof prisma.appointment.findMany>> = [];
+  let appointments: AppointmentWithPatient[] = [];
   let loadError: string | null = null;
 
   try {
