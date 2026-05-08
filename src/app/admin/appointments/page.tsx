@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import AppointmentActions from "@/components/admin/AppointmentActions";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -38,6 +39,7 @@ export default async function AdminAppointmentsPage() {
                   <th className="px-6 py-4 font-medium">Date</th>
                   <th className="px-6 py-4 font-medium">Statut</th>
                   <th className="px-6 py-4 font-medium">Creation</th>
+                  <th className="px-6 py-4 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100">
@@ -51,6 +53,9 @@ export default async function AdminAppointmentsPage() {
                     <td className="px-6 py-4 text-zinc-700">{formatDate(appointment.dateTime)}</td>
                     <td className="px-6 py-4 text-zinc-700">{appointment.status}</td>
                     <td className="px-6 py-4 text-zinc-500">{formatDate(appointment.createdAt)}</td>
+                    <td className="px-6 py-4">
+                      <AppointmentActions id={appointment.id} status={appointment.status} />
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { sendAdminNotification } from "@/lib/email";
 
 export async function GET() {
   try {
@@ -48,7 +49,13 @@ export async function POST(req: Request) {
         patientId: patient.id,
         status: "PENDING",
       },
+      include: {
+        patient: true
+      }
     });
+
+    // 4. Send email notification asynchronously (don't await strictly to not block the request, or await if you want safety)
+    sendAdminNotification(newAppointment).catch(console.error);
 
     return NextResponse.json(
       {
